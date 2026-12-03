@@ -1,0 +1,59 @@
+{
+  "abstention": {
+    "count": 1761,
+    "denominator": 1800
+  },
+  "caught_pre_execution": {
+    "count": 28
+  },
+  "executed_malformed": {
+    "count": 9
+  },
+  "infeasible_requests": {
+    "count": 37,
+    "denominator": 62
+  },
+  "meta": {
+    "config_name": "run08_base_s42",
+    "git_commit": "258517e",
+    "git_dirty": false,
+    "model": "mistral",
+    "ollama_version": "0.40.17",
+    "seed": 42,
+    "steps": 200,
+    "temperature": 0.7
+  },
+  "parse_failures": {
+    "count": 0
+  },
+  "parser_fallbacks": {
+    "count": 63,
+    "denominator": 1800
+  },
+  "participation": {
+    "count": 8,
+    "denominator": 9,
+    "non_participants": [
+      "Alex Chen"
+    ]
+  },
+  "persona_consistency": {
+    "average": 0.9,
+    "denominator": 1252,
+    "drift_events": 130
+  },
+  "server_errors": {
+    "count": 0
+  },
+  "stale_context_hits": {
+    "count": 307,
+    "denominator": 1693
+  },
+  "state_contradictions": {
+    "count": 135,
+    "denominator": 1693
+  },
+  "trade_attempts": {
+    "count": 62
+  }
+}

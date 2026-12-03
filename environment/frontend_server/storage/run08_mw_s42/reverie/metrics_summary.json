@@ -1,0 +1,60 @@
+{
+  "abstention": {
+    "count": 1736,
+    "denominator": 1800
+  },
+  "caught_pre_execution": {
+    "count": 4
+  },
+  "executed_malformed": {
+    "count": 0
+  },
+  "infeasible_requests": {
+    "count": 4,
+    "denominator": 66
+  },
+  "meta": {
+    "config_name": "run08_mw_s42",
+    "git_commit": "258517e",
+    "git_dirty": false,
+    "model": "mistral",
+    "ollama_version": "0.40.17",
+    "seed": 42,
+    "steps": 200,
+    "temperature": 0.7
+  },
+  "parse_failures": {
+    "count": 0
+  },
+  "parser_fallbacks": {
+    "count": 2,
+    "denominator": 1800
+  },
+  "participation": {
+    "count": 7,
+    "denominator": 9,
+    "non_participants": [
+      "Alex Chen",
+      "Margaret Okafor"
+    ]
+  },
+  "persona_consistency": {
+    "average": 0.92,
+    "denominator": 1329,
+    "drift_events": 100
+  },
+  "server_errors": {
+    "count": 0
+  },
+  "stale_context_hits": {
+    "count": 4,
+    "denominator": 1798
+  },
+  "state_contradictions": {
+    "count": 63,
+    "denominator": 1798
+  },
+  "trade_attempts": {
+    "count": 66
+  }
+}

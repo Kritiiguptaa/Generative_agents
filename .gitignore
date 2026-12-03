@@ -17,6 +17,10 @@ static_dirs/*
 !environment/frontend_server/storage/base_trading_the_ville/
 !environment/frontend_server/storage/base_trading_the_ville/**
 
+# Sweep run08 results, kept so the frontend can show them after a clone.
+!environment/frontend_server/storage/run08_*/
+!environment/frontend_server/storage/run08_*/**
+
 !storage/base_trading/
 !storage/base_trading/**
 
