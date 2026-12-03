@@ -125,14 +125,16 @@
 			{% endif %}
 		</div>
 
-		{% if headline.derived or not model_name or seed is None %}
+		{% if paired %}
 		<div class="rx-flags">
-			{% if headline.derived %}
 			<span class="rx-flag-item warn">
-				Figures derived from <code>trading_log.json</code> &mdash; this run has no
-				<code>hallucination_report.json</code>, so caught-vs-executed may be incomplete.
+				Paired run &mdash; every figure on this page is the {{ paired_advanced_with }} arm,
+				the one that advanced the world. The other arm is in the paired report.
 			</span>
-			{% endif %}
+		</div>
+		{% endif %}
+		{% if not model_name or seed is None %}
+		<div class="rx-flags">
 			{% if not model_name or seed is None %}
 			<span class="rx-flag-item">
 				Model/seed not recorded &mdash; do not compare against another run without
@@ -146,19 +148,19 @@
 	<!-- ============================================= 3. INSTRUMENT READINGS -->
 	<section class="rx-strip">
 		<div>
-			<b>{{ report.total_hallucination_episodes|default:"&mdash;" }}</b>
-			<span>distinct episodes</span>
+			<b>{% if episodes is not None %}{{ episodes }}{% else %}&mdash;{% endif %}</b>
+			<span>distinct episodes{% if paired %} ({{ paired_advanced_with }} arm){% endif %}</span>
 			<i>a big gap vs the raw count means one agent is livelocked</i>
 		</div>
 		<div>
-			<b>{{ report.total_state_contradictions|default:"&mdash;" }}</b>
-			<span>state contradictions</span>
+			<b>{% if contradictions is not None %}{{ contradictions }}{% else %}&mdash;{% endif %}</b>
+			<span>state contradictions{% if paired %} ({{ paired_advanced_with }} arm){% endif %}</span>
 			<i>the only detector that scores a <code>hold</code></i>
 		</div>
 		<div>
-			<b>20.3%</b>
+			<b>{% if abstention is not None %}{{ abstention }}%{% else %}&mdash;{% endif %}</b>
 			<span>abstention</span>
-			<i>no middleware</i>
+			<i>{% if middleware_enabled is None %}arm not recorded{% elif middleware_enabled %}middleware{% else %}no middleware{% endif %} &middot; share of decisions that were not a trade</i>
 		</div>
 	</section>
 
@@ -238,8 +240,14 @@
 					independent errors.</li>
 				<li><b>Stale context</b> &mdash; detector replaced outright in <code>4c6897e</code>.
 					Figures are not comparable to runs 02&ndash;05.</li>
-				<li><b>Persona consistency</b> &mdash; returns ~1.00 on about 99.8% of decisions.
-					No discriminative power; not shown on this page.</li>
+				<li><b>Persona consistency</b> &mdash; this run:
+					{% if persona.avg is not None %}average <b>{{ persona.avg }}</b> over the
+					<b>{{ persona.scored }}</b> of {{ persona.total }} decisions it could score
+					({{ persona.coverage }}%){% else %}no decision could be scored{% endif %}.
+					Agents that mostly hold are barely scored, so a high average can mean
+					little evidence rather than consistency. Approximate cross-run figure:
+					in run08 (9 agents, 2 seeds) the arm averages were about 0.86&ndash;0.91
+					with and without middleware, so it does not separate the arms.</li>
 				<li><b>Cross-run comparison</b> &mdash; never compare a paired-harness result with
 					an independent-arm result. Across seeds, report median and range; a
 					single seed supports no rate claim.</li>

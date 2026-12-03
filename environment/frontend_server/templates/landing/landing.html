@@ -39,7 +39,7 @@
       <span class="kicker">LLM hallucination · measured, not asserted</span>
       <h1>An <span class="u">office of trading agents</span>, and a filter that stops the ones that lie.</h1>
       <p class="lead">
-        Three LLM agents run a trading desk. They hallucinate — symbols that
+        {{ roster_size|default:"Several" }} LLM agents run a trading desk. They hallucinate — symbols that
         don't exist, cash they don't have, orders the book would reject.
         <strong>Agent Anchor sits between the model and the market</strong> and
         records what it caught, so the reduction is a measurement rather than a
@@ -126,7 +126,7 @@
       <div class="card step">
         <span class="num">1</span>
         <h3>The agents decide</h3>
-        <p>Three personas with their own strategy, risk tolerance and watchlist
+        <p>{{ roster_size|default:"Several" }} personas with their own strategy, risk tolerance and watchlist
            read the market each step and return an order as JSON. Nothing
            constrains them yet — this is the raw model.</p>
       </div>

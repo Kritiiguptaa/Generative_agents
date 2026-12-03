@@ -193,7 +193,36 @@ def load_trading_log(sim_code):
     run(). List of per-step, per-agent decision/outcome/portfolio records. May
     not exist yet for an in-progress or crashed run -- callers must handle [].
     """
-    return _load_json(_sim_path(sim_code, "reverie", "trading_log.json"), []) or []
+    log = _load_json(_sim_path(sim_code, "reverie", "trading_log.json"), []) or []
+    return [_flatten_paired(e) if "advanced_with" in e else e for e in log]
+
+
+def _flatten_paired(entry):
+    """
+    A paired_eval.py record nests both arms ({"middleware": ..., "baseline": ...}).
+    Rewrite it in the single-arm shape using the arm that advanced the world --
+    the one whose trades actually happened -- so every view reads it unchanged.
+    The other arm stays only in the paired report.
+    """
+    arm = entry.get(entry.get("advanced_with")) or {}
+    return {
+        "step": entry.get("step", 0),
+        "agent": entry.get("agent"),
+        "advanced_with": entry.get("advanced_with"),
+        "decision": {"action": arm.get("action"), "symbol": arm.get("symbol"),
+                     "quantity": arm.get("quantity")},
+        "requested": arm.get("requested") or {},
+        "hallucination": bool(arm.get("infeasible")),
+        "halluc_kind": arm.get("kind") or "",
+        "halluc_disposition": arm.get("disposition") or "",
+        "filter_status": arm.get("filter_status") or "",
+        "stale_context": arm.get("stale_context"),
+        "state_contradiction": arm.get("state_contradiction"),
+        "persona_drift_score": arm.get("persona_score"),
+        "cash": entry.get("cash"),
+        "portfolio_value": entry.get("portfolio_value_before"),
+        "market_prices": entry.get("market_prices") or {},
+    }
 
 
 def load_action_filter_log(sim_code):

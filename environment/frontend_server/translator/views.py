@@ -212,6 +212,8 @@ def landing(request):
     "sims_json": json.dumps(runs),
     "total_decisions": sum(s["decisions"] for s in runs),
     "total_flagged": sum(s["console"]["flagged"] for s in runs),
+    # The roster sweeps fork from, so the hero copy follows a roster change.
+    "roster_size": len(sim_data.load_meta("base_trading").get("persona_names", [])) or None,
   }
   template = "landing/landing.html"
   return render(request, template, context)
@@ -625,9 +627,49 @@ def run_explorer(request, sim_code):
       "samples": len(comp_in),
     }
 
+  # A paired run is read through its advancing arm (sim_data._flatten_paired);
+  # the other arm is only in the paired report.
+  first = sim_data.load_trading_log(sim_code)[:1]
+  paired = bool(first) and "advanced_with" in first[0]
+  # Counted from this run's log, so the strip and the caveats describe this run.
+  n_dec = sum(a["decisions"] for a in agents)
+  abstention = round(sum(a["holds"] for a in agents) / n_dec * 100, 1) if n_dec else None
+  scored = [d["drift"] for d in decisions if isinstance(d.get("drift"), (int, float))]
+  persona = {
+    "avg": round(sum(scored) / len(scored), 2) if scored else None,
+    "scored": len(scored),
+    "total": len(decisions),
+    "coverage": round(len(scored) / len(decisions) * 100) if decisions else 0,
+  }
+  # Same rules as trading_reverie._count_episodes and its state-contradiction
+  # tally, so a run without hallucination_report.json still gets both figures.
+  episodes, last = 0, {}
+  for d in sorted((d for d in decisions if d["hallucination"]), key=lambda d: d["step"]):
+    r = d["requested"]
+    key = (r.get("action"), r.get("symbol"), r.get("quantity"))
+    prev = last.get(d["agent"])
+    if prev is None or prev[1] != key or d["step"] - prev[0] > 3:  # EPISODE_GAP_STEPS
+      episodes += 1
+    last[d["agent"]] = (d["step"], key)
+  contradictions = sum(1 for d in decisions if d["state_contradiction"])
+  if report.get("total_hallucination_episodes") is not None:
+    episodes = report["total_hallucination_episodes"]
+  if report.get("total_state_contradictions") is not None:
+    contradictions = report["total_state_contradictions"]
+
+  # metrics_summary.json is written by every run, including paired ones that
+  # have no hallucination_report.json, and it records model and seed.
+  run_meta = (sim_data._load_json(sim_data._sim_path(sim_code, "reverie", "metrics_summary.json")) or {}).get("meta") or {}
+
   context = {
     "sim_code": sim_code,
     "meta": meta,
+    "abstention": abstention,
+    "episodes": episodes,
+    "contradictions": contradictions,
+    "persona": persona,
+    "paired": paired,
+    "paired_advanced_with": first[0].get("advanced_with") if paired else None,
     "report": report,
     "has_report": bool(report),
     "headline": headline,
@@ -640,12 +682,13 @@ def run_explorer(request, sim_code):
     "is_running": status["is_running"],
     "first_step": steps[0] if steps else 0,
     "last_step": steps[-1] if steps else 0,
-    "middleware_enabled": report.get("middleware_enabled"),
+    "middleware_enabled": report.get("middleware_enabled") if report.get("middleware_enabled") is not None
+        else (first[0].get("advanced_with") == "middleware" if paired else None),
     # Recorded nowhere in the report today -- see CHANGES section 22 item 2.
     # Shown as unknown rather than guessed, because a wrong model label is
     # worse than an absent one.
-    "model_name": report.get("model") or meta.get("model") or "",
-    "seed": report.get("seed") if report.get("seed") is not None else meta.get("seed"),
+    "model_name": report.get("model") or meta.get("model") or run_meta.get("model") or "",
+    "seed": next((s for s in (report.get("seed"), meta.get("seed"), run_meta.get("seed")) if s is not None), None),
   }
   return render(request, "trading_map/run_explorer.html", context)
 
